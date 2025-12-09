@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yevklid algoritmi - EKUB topish</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #48bb78;
+            --danger: #f56565;
+            --warning: #ed8936;
+            --info: #4299e1;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--dark);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .card-icon i {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f6f8fb, #e9ecef);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid var(--success);
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .polynomial-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: var(--dark);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .steps {
+            margin-top: 20px;
+        }
+
+        .step {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--info);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--info);
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, #e6fffa, #f0fff4);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--success);
+        }
+
+        .example-title {
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid var(--info);
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .info-section p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-steps {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .algorithm-steps ol {
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-gavel"></i> Yevklid algoritmi - EKUB topish</h1>
+            <p class="subtitle">Ko'phadlarning eng katta umumiy bo'luvchini (EKUB) topish</p>
+        </header>
+
+        <div class="info-section">
+            <h2><i class="fas fa-info-circle"></i> EKUB nima?</h2>
+            <p><strong>Eng katta umumiy bo'luvchi (EKUB)</strong> - ikkala ko'phadni ham bo'ladigan eng yuqori darajali ko'phad. Yevklid algoritmi bu EKUB ni topishning samarali usuli hisoblanadi.</p>
+            
+            <div class="algorithm-steps">
+                <h3><i class="fas fa-list-ol"></i> Yevklid algoritmi qadamlari:</h3>
+                <ol>
+                    <li>Birinchi ko'phadni ikkinchisiga bo'lib, qoldiqni topamiz</li>
+                    <li>Ikkinchi ko'phadni qoldiqqa bo'lib, yangi qoldiqni topamiz</li>
+                    <li>Qoldiq nolga teng bo'lguncha bu jarayonni davom ettiramiz</li>
+                    <li>Oxirgi noldan farqli qoldiq - bu ko'phadlarning EKUB i</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h2 class="card-title">Ko'phadlarni kiriting</h2>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title"><i class="fas fa-lightbulb"></i> Misol:</div>
+                    <p>Birinchi ko'phad: P(x) = x³ - 6x² + 11x - 6 (koeffitsientlar: 1, -6, 11, -6)</p>
+                    <p>Ikkinchi ko'phad: Q(x) = x² - x - 2 (koeffitsientlar: 1, -1, -2)</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Birinchi ko'phad (koeffitsientlar vergul bilan):</label>
+                    <input type="text" id="poly1" placeholder="Masalan: 1, -6, 11, -6">
+                </div>
+                <div class="form-group">
+                    <label>Ikkinchi ko'phad (koeffitsientlar vergul bilan):</label>
+                    <input type="text" id="poly2" placeholder="Masalan: 1, -1, -2">
+                </div>
+                <button class="btn" onclick="findGCD()">
+                    <i class="fas fa-search"></i> EKUB ni topish
+                </button>
+
+                <div id="alert" class="alert"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h2 class="card-title">Natija</h2>
+                </div>
+
+                <div id="gcd-result" class="result-box">
+                    <h3 class="result-title">EKUB topish jarayoni:</h3>
+                    <div id="gcd-result-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility functions
+        function parsePolynomial(input) {
+            if (!input.trim()) return [];
+            return input.split(',').map(c => parseFloat(c.trim()));
+        }
+
+        function formatPolynomial(coeffs) {
+            if (coeffs.length === 0) return "0";
+            
+            let result = "";
+            const degree = coeffs.length - 1;
+            
+            for (let i = 0; i < coeffs.length; i++) {
+                const coeff = coeffs[i];
+                const power = degree - i;
+                
+                if (Math.abs(coeff) < 0.0001) continue;
+                
+                if (result && coeff > 0) result += " + ";
+                else if (result && coeff < 0) result += " - ";
+                else if (coeff < 0) result += "-";
+                
+                const absCoeff = Math.abs(coeff);
+                
+                if (power === 0) {
+                    result += absCoeff;
+                } else if (power === 1) {
+                    result += (absCoeff === 1 ? "" : absCoeff) + "x";
+                } else {
+                    result += (absCoeff === 1 ? "" : absCoeff) + "x^" + power;
+                }
+            }
+            
+            return result || "0";
+        }
+
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${message}`;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        // Polynomial division
+        function dividePolynomials(dividend, divisor) {
+            if (divisor.length === 0) return { quotient: [], remainder: [] };
+            
+            const quotient = [];
+            const remainder = [...dividend];
+            
+            while (remainder.length >= divisor.length) {
+                const factor = remainder[0] / divisor[0];
+                quotient.push(factor);
+                
+                // Subtract factor * divisor from remainder
+                for (let i = 0; i < divisor.length; i++) {
+                    remainder[i] -= factor * divisor[i];
+                }
+                
+                // Remove leading zero
+                while (remainder.length > 0 && Math.abs(remainder[0]) < 0.0001) {
+                    remainder.shift();
+                }
+            }
+            
+            return { quotient, remainder };
+        }
+
+        // GCD using Euclidean algorithm
+        function findGCD() {
+            const p1 = parsePolynomial(document.getElementById('poly1').value);
+            const p2 = parsePolynomial(document.getElementById('poly2').value);
+            
+            if (p1.length === 0 || p2.length === 0) {
+                showAlert('Iltimos, ikkala ko\'phadni ham kiriting!', 'error');
+                return;
+            }
+            
+            let a = [...p1];
+            let b = [...p2];
+            let steps = [];
+            
+            steps.push(`f(x) = ${formatPolynomial(a)}`);
+            steps.push(`g(x) = ${formatPolynomial(b)}`);
+            
+            let stepCount = 1;
+            while (b.length > 0) {
+                const { quotient, remainder } = dividePolynomials(a, b);
+                
+                steps.push(`<strong>Qadam ${stepCount}:</strong> ${formatPolynomial(a)} = ${formatPolynomial(b)} × ${formatPolynomial(quotient)} + ${formatPolynomial(remainder)}`);
+                
+                a = b;
+                b = remainder;
+                stepCount++;
+            }
+            
+            // Normalize GCD
+            if (a.length > 0 && a[0] !== 1) {
+                const leadingCoeff = a[0];
+                for (let i = 0; i < a.length; i++) {
+                    a[i] /= leadingCoeff;
+                }
+                steps.push(`EKUB ni normallashtirish: ${formatPolynomial(a)}`);
+            }
+            
+            const resultBox = document.getElementById('gcd-result');
+            const content = document.getElementById('gcd-result-content');
+            
+            let stepsHtml = '<div class="steps">';
+            steps.forEach((step, index) => {
+                stepsHtml += `
+                    <div class="step">
+                        ${step}
+                    </div>
+                `;
+            });
+            stepsHtml += '</div>';
+            
+            content.innerHTML = `
+                ${stepsHtml}
+                <div class="polynomial-display" style="margin-top: 20px;">
+                    <strong>Eng katta umumiy bo'luvchi (EKUB):</strong> ${formatPolynomial(a)}
+                </div>
+            `;
+            
+            resultBox.classList.add('show');
+            showAlert('EKUB muvaffaqiyatli topildi!', 'success');
+        }
+    </script>
+</body>
+</html>
